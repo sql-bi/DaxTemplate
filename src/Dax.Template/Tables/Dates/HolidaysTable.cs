@@ -113,6 +113,12 @@ VAR __GeneratedRawWithDuplicatesUnfiltered =
             INT ( 23.2488 + 0.242194 * ( __HolidayYear - 1980 ) )
                 - INT ( ( __HolidayYear - 1980 ) / 4 )
         VAR __SeptemberEquinox = DATE ( __HolidayYear, 9, __SeptemberEquinoxDay )
+        VAR __IcelandicFirstDayOfSummer =
+            -- First Thursday after 18 April (Icelandic First Day of Summer) - the Thursday between 19 and 25 April
+            VAR _April19 =
+                DATE ( __HolidayYear, 4, 19 )
+            RETURN
+                _April19 + MOD ( 5 - WEEKDAY ( _April19, 1 ), 7 ) -- first Thursday on or after 19 April
         VAR __HolidayDate = 
 //  Workaround for a SWITCH regression that fails on service from 2022-12-10 - revert to SWITCH and remove IF once the bug is fixed
 //            SWITCH (
@@ -129,6 +135,8 @@ VAR __GeneratedRawWithDuplicatesUnfiltered =
                     __SeptemberEquinox + '{config.HolidaysDefinitionTable}'[DayNumber],
                 IF ( '{config.HolidaysDefinitionTable}'[MonthNumber] = 96, -- March Equinox
                     __MarchEquinox + '{config.HolidaysDefinitionTable}'[DayNumber],
+                IF ( '{config.HolidaysDefinitionTable}'[MonthNumber] = 95, -- Icelandic First Day of Summer
+                    __IcelandicFirstDayOfSummer + '{config.HolidaysDefinitionTable}'[DayNumber],
                 IF ( '{config.HolidaysDefinitionTable}'[WeekDayNumber] IN {{ 0, 1, 2, 3, 4, 5, 6 }}
                     && '{config.HolidaysDefinitionTable}'[DayNumber] = 0
                     && '{config.HolidaysDefinitionTable}'[OffsetWeek] <> 0
@@ -150,7 +158,7 @@ VAR __GeneratedRawWithDuplicatesUnfiltered =
                 RETURN
                     _ReferenceDate + _Offset + '{config.HolidaysDefinitionTable}'[OffsetDays],
                 ERROR ( ""Wrong configuration in {config.HolidaysDefinitionTable}"" )
-            ) ) ) ) ) ) )
+            ) ) ) ) ) ) ) )
 //            )
         VAR __HolidayWeekDay = WEEKDAY ( __HolidayDate, 1 )
         VAR __SubstituteHolidayOffset = 
